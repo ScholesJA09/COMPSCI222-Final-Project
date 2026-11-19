@@ -141,6 +141,12 @@
   <ItemGroup>
     <ClCompile Include="FinalProject.cpp" />
   </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="input.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Multimedia_Library.csv" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
