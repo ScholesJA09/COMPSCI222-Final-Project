@@ -1,10 +1,107 @@
 #include <iostream>
 #include <string>
+#include <fstream>
+#include <vector>
+#include <algorithm>
 #include "input.h"
+#include "media.h"
+
+int get_line_count(const std::string& path)
+{
+	std::ifstream stream;
+	stream.open(path);
+
+	int count = 0;
+
+	if (stream.is_open())
+	{
+		std::string line;
+		while (std::getline(stream, line))
+		{
+			count++;
+		}
+
+		stream.close();
+	}
+
+	return count;
+}
+
+media* read_media_from_file(const std::string path, int count)
+{
+	media* multimedia = new media[count];
+
+	std::ifstream stream;
+	stream.open(path);
+
+	if (stream.is_open())
+	{
+		std::string line;
+		std::getline(stream, line);
+
+		for (int i = 0; i < count; i++)
+		{
+			//std::getline(stream, line, ',');
+			//std::string item_type = line;
+
+			//std::getline(stream, line, ',');
+			//std::string title = line;
+
+			//std::getline(stream, line, ',');
+			//std::string creator = line;
+
+			//std::getline(stream, line, ',');
+			//std::string album = line;
+
+			//std::getline(stream, line, ',');
+			//int year = std::stoi(line);
+
+			//std::getline(stream, line, ',');
+			//double duration = std::stod(line);
+
+			//std::getline(stream, line, ',');
+			//double rating; //Could make template to determine rating later
+
+			//if (item_type == "Track")
+			//{
+			//	rating = std::stod(line);
+			//}
+			//else if (item_type == "Audio Book")
+			//{
+			//	if (line == "Thumbs Up")
+			//	{
+			//		rating = 1.0;
+			//	}
+			//	else if (line == "Thumbs Down")
+			//	{
+			//		rating = 0.0;
+			//	}
+			//}
+			//else if (item_type == "TV Episode")
+			//{
+			//	rating = std::stod(line);
+			//}
+
+			//std::getline(stream, line, ',');
+			//std::string show_title = line;
+
+			//std::getline(stream, line, ',');
+			//int season_number = line.empty() ? 0 : std::stoi(line); //Defaults to 0 is string is empty, ternary operator
+
+			//std::getline(stream, line);
+			//int episode_number = line.empty() ? 0 : std::stoi(line);
+
+			//multimedia[i] = media(item_type, title, creator, album, year, duration, rating, show_title, season_number, episode_number);
+		}
+
+		stream.close();
+	}
+
+	return multimedia;
+}
 
 void PrintAll()
 {
-
 }
 
 void PrintTracks()
@@ -50,7 +147,10 @@ void PrintYear()
 int main()
 {
 	std::string path = "Mulimedia_Library.csv";
+	int num_multimedia = get_line_count(path) - 1;
+	//media* multimedia = read_media_from_file(path, num_multimedia);
 	int input = 0;
+
 	while (input != 10) //Loop until user inputs to quit
 	{
 		//Listing out commands
@@ -111,7 +211,7 @@ int main()
 			std::cout << "Goodbye!" << std::endl;
 			break;
 		default:
-			std::cout << "Must be 1-11!\n" << std::endl;
+			std::cout << "Must be 1-10!\n" << std::endl;
 			break;
 		}
 	}
