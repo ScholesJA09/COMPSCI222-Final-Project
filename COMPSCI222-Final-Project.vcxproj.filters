@@ -18,7 +18,13 @@
     <ClCompile Include="FinalProject.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="media.cpp">
+    <ClCompile Include="ThumbRating.h">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ratedmedia.h">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="tvepisode.h">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -28,6 +34,12 @@
     </ClInclude>
     <ClInclude Include="media.h">
       <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="track.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="audiobook.h">
+      <Filter>Source Files</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

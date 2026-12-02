@@ -139,12 +139,16 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="audiobook.h" />
     <ClCompile Include="FinalProject.cpp" />
-    <ClCompile Include="media.cpp" />
+    <ClCompile Include="ratedmedia.h" />
+    <ClCompile Include="ThumbRating.h" />
+    <ClCompile Include="tvepisode.h" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="input.h" />
     <ClInclude Include="media.h" />
+    <ClInclude Include="track.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Multimedia_Library.csv" />

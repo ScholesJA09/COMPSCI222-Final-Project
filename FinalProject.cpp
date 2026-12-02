@@ -3,33 +3,29 @@
 #include <fstream>
 #include <vector>
 #include <algorithm>
+#include <sstream>
 #include "input.h"
 #include "media.h"
+#include "ThumbRating.h"
+#include "track.h"
+#include "audiobook.h"
+#include "tvepisode.h"
 
-int get_line_count(const std::string& path)
+ThumbRating parse_thumb_rating(const std::string& value)
 {
-	std::ifstream stream;
-	stream.open(path);
-
-	int count = 0;
-
-	if (stream.is_open())
+	if (value == "Thumbs Up")
 	{
-		std::string line;
-		while (std::getline(stream, line))
-		{
-			count++;
-		}
-
-		stream.close();
+		return ThumbRating::Up;
 	}
-
-	return count;
+	else if (value == "Thumbs Down")
+	{
+		return ThumbRating::Down;
+	}
 }
 
-media* read_media_from_file(const std::string path, int count)
+std::vector<std::unique_ptr<media>> read_media_from_file(const std::string& path) //We use unique_ptr in our vector to store pointers of each derived object
 {
-	media* multimedia = new media[count];
+	std::vector<std::unique_ptr<media>> multimedia;
 
 	std::ifstream stream;
 	stream.open(path);
@@ -39,59 +35,93 @@ media* read_media_from_file(const std::string path, int count)
 		std::string line;
 		std::getline(stream, line);
 
-		for (int i = 0; i < count; i++)
+		while (std::getline(stream, line))
 		{
-			//std::getline(stream, line, ',');
-			//std::string item_type = line;
+			//Item Type,Title,Creator,Album,Year,Duration (minutes),Rating,Show Title,Season Number,Episode Number
 
-			//std::getline(stream, line, ',');
-			//std::string title = line;
+			std::stringstream row(line); //Isolates one line at a time: split only that single row by commas without accidentally reading into the next line of the file
+			std::string cell;
 
-			//std::getline(stream, line, ',');
-			//std::string creator = line;
+			std::getline(row, cell, ',');
+			std::string item_type = cell;
 
-			//std::getline(stream, line, ',');
-			//std::string album = line;
+			std::getline(row, cell, ',');
+			std::string title = cell;
 
-			//std::getline(stream, line, ',');
-			//int year = std::stoi(line);
+			std::getline(row, cell, ',');
+			std::string creator = cell;
 
-			//std::getline(stream, line, ',');
-			//double duration = std::stod(line);
+			if (item_type == "Track")
+			{
+				std::getline(row, cell, ',');
+				std::string album = cell;
 
-			//std::getline(stream, line, ',');
-			//double rating; //Could make template to determine rating later
+				std::getline(row, cell, ',');
+				int year = std::stoi(cell);
 
-			//if (item_type == "Track")
-			//{
-			//	rating = std::stod(line);
-			//}
-			//else if (item_type == "Audio Book")
-			//{
-			//	if (line == "Thumbs Up")
-			//	{
-			//		rating = 1.0;
-			//	}
-			//	else if (line == "Thumbs Down")
-			//	{
-			//		rating = 0.0;
-			//	}
-			//}
-			//else if (item_type == "TV Episode")
-			//{
-			//	rating = std::stod(line);
-			//}
+				std::getline(row, cell, ',');
+				double duration_minutes = std::stod(cell);
 
-			//std::getline(stream, line, ',');
-			//std::string show_title = line;
+				std::getline(row, cell, ',');
+				double rating = std::stod(cell);
 
-			//std::getline(stream, line, ',');
-			//int season_number = line.empty() ? 0 : std::stoi(line); //Defaults to 0 is string is empty, ternary operator
+				std::getline(row, cell, ',');
+				std::getline(row, cell, ',');
+				std::getline(row, cell, ',');
 
-			//std::getline(stream, line);
-			//int episode_number = line.empty() ? 0 : std::stoi(line);
+				multimedia.push_back(std::make_unique<track>(title, creator, album, year, duration_minutes, rating)); //Also use make_unique to wrap the pointer in std::unique_ptr<track>
+			}
 
-			//multimedia[i] = media(item_type, title, creator, album, year, duration, rating, show_title, season_number, episode_number);
+			else if (item_type == "Audio Book")
+			{
+				std::getline(row, cell, ',');
+
+				std::getline(row, cell, ',');
+				int year = std::stoi(cell);
+
+				std::getline(row, cell, ',');
+				double duration_minutes = std::stod(cell);
+
+				std::getline(row, cell, ',');
+				ThumbRating rating = parse_thumb_rating(cell);
+
+				std::getline(row, cell, ',');
+				std::getline(row, cell, ',');
+				std::getline(row, cell, ',');
+
+				multimedia.push_back(std::make_unique<audiobook>(title, creator, year, duration_minutes, rating));
+			}
+
+			else if (item_type == "TV Episode")
+			{
+				std::getline(row, cell, ',');
+
+				std::getline(row, cell, ',');
+				int year = std::stoi(cell);
+
+				std::getline(row, cell, ',');
+				double duration_minutes = std::stod(cell);
+
+				std::getline(row, cell, ',');
+				int rating = std::stoi(cell);
+
+				std::getline(row, cell, ',');
+				std::string show_title = cell;
+
+				std::getline(row, cell, ',');
+				int season_number = std::stoi(cell);
+
+				std::getline(row, cell, ',');
+				int episode_number = std::stoi(cell);
+
+				multimedia.push_back(std::make_unique<tvepisode>(title, creator, year, duration_minutes, rating, show_title, season_number, episode_number));
+			}
+
+			else
+			{
+				throw std::invalid_argument("Unknown item_type: " + item_type);
+			}
+
 		}
 
 		stream.close();
@@ -100,23 +130,49 @@ media* read_media_from_file(const std::string path, int count)
 	return multimedia;
 }
 
-void PrintAll()
+void PrintAll(std::vector<std::unique_ptr<media>>& multimedia)
 {
+	std::for_each(multimedia.begin(), multimedia.end(), [](const std::unique_ptr<media>& item) -> void
+		{
+			item->print();
+		});
+	std::cout << std::endl;
 }
 
-void PrintTracks()
+void PrintTracks(std::vector<std::unique_ptr<media>>& multimedia)
 {
-
+	std::for_each(multimedia.begin(), multimedia.end(), [](const std::unique_ptr<media>& item) -> void
+		{
+			if (item->get_type() == "Track")
+			{
+				item->print();
+			}
+		});
+	std::cout << std::endl;
 }
 
-void PrintAudioBooks()
+void PrintAudioBooks(std::vector<std::unique_ptr<media>>& multimedia)
 {
-
+	std::for_each(multimedia.begin(), multimedia.end(), [](const std::unique_ptr<media>& item) -> void
+		{
+			if (item->get_type() == "Audio Book")
+			{
+				item->print();
+			}
+		});
+	std::cout << std::endl;
 }
 
-void PrintTVEpisodes()
+void PrintTVEpisodes(std::vector<std::unique_ptr<media>>& multimedia)
 {
-
+	std::for_each(multimedia.begin(), multimedia.end(), [](const std::unique_ptr<media>& item) -> void
+		{
+			if (item->get_type() == "TV Episode")
+			{
+				item->print();
+			}
+		});
+	std::cout << std::endl;
 }
 
 void PrintCreator()
@@ -146,9 +202,9 @@ void PrintYear()
 
 int main()
 {
-	std::string path = "Mulimedia_Library.csv";
-	int num_multimedia = get_line_count(path) - 1;
-	//media* multimedia = read_media_from_file(path, num_multimedia);
+	std::string path = "Multimedia_Library.csv";
+	//int num_multimedia = get_line_count(path) - 1;
+	std::vector<std::unique_ptr<media>> multimedia = read_media_from_file(path);
 	int input = 0;
 
 	while (input != 10) //Loop until user inputs to quit
@@ -181,16 +237,16 @@ int main()
 		switch (input)
 		{
 		case (int)input::PrintAll: //Command 1
-			PrintAll();
+			PrintAll(multimedia);
 			break;
 		case (int)input::PrintTracks: //Command 2
-			PrintTracks();
+			PrintTracks(multimedia);
 			break;
 		case (int)input::PrintAudioBooks: //Command 3
-			PrintAudioBooks();
+			PrintAudioBooks(multimedia);
 			break;
 		case (int)input::PrintTVEpisodes: //Command 4
-			PrintTVEpisodes();
+			PrintTVEpisodes(multimedia);
 			break;
 		case (int)input::PrintCreator: //Command 5
 			PrintCreator();
