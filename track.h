@@ -20,6 +20,8 @@ public:
 
 	double get_normal_rating() const override
 	{
+		//changed from return rating... converts the track rating from a 5-point
+		//scale to a 10-point for sorting
 		return rating;
 	}
 

@@ -175,19 +175,57 @@ void PrintTVEpisodes(std::vector<std::unique_ptr<media>>& multimedia)
 	std::cout << std::endl;
 }
 
-void PrintCreator()
+void PrintCreator(std::vector<std::unique_ptr<media>>& multimedia)
 {
+	std::string creator;
+	bool found = false;
 
+	std::cout << "Enter creator name: ";
+	std::getline(std::cin, creator);
+
+	//Loop through every item in the multimedia vector
+	for (const auto& item : multimedia)
+	{
+		//Checks if the item's creator matches the users input
+		if (item->get_creator() == creator)
+		{
+			item->print();
+			found = true;
+		}
+	}
+
+	if (!found)
+	{
+		std::cout << "No matching creator found." << std::endl;
+	}
+
+	std::cout << std::endl;
 }
 
-void SortRating()
+void SortRating(std::vector<std::unique_ptr<media>>& multimedia)
 {
+	std::sort(multimedia.begin(), multimedia.end(),
+		//compares two multimedia items at the same time
+		[](const std::unique_ptr<media>& a,
+			const std::unique_ptr<media>& b)
+		{
+			return a->get_normal_rating() > b->get_normal_rating();
+		});
 
+	PrintAll(multimedia);
 }
 
-void SortYear()
+void SortYear(std::vector<std::unique_ptr<media>>& multimedia)
 {
+	std::sort(multimedia.begin(), multimedia.end(),
+		[](const std::unique_ptr<media>& a,
+			const std::unique_ptr<media>& b)
+		{
+			return a->get_year() > b->get_year();
+		});
 
+	PrintAll(multimedia);
+		
 }
 
 void SortTitle()
@@ -249,13 +287,13 @@ int main()
 			PrintTVEpisodes(multimedia);
 			break;
 		case (int)input::PrintCreator: //Command 5
-			PrintCreator();
+			PrintCreator(multimedia);
 			break;
 		case (int)input::SortRating: //Command 6
-			SortRating();
+			SortRating(multimedia);
 			break;
 		case (int)input::SortYear: //Command 7
-			SortYear();
+			SortYear(multimedia);
 			break;
 		case (int)input::SortTitle: //Command 8
 			SortTitle();
