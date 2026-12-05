@@ -284,6 +284,8 @@ int main()
 	std::vector<std::unique_ptr<media>> multimedia = read_media_from_file(path);
 	int input = 0;
 
+	std::cout << "Welcome to our multimedia collection!\n" << std::endl;
+
 	while (input != 10) //Loop until user inputs to quit
 	{
 		//Listing out commands
