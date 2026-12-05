@@ -228,14 +228,53 @@ void SortYear(std::vector<std::unique_ptr<media>>& multimedia)
 		
 }
 
-void SortTitle()
+void SortTitle(std::vector<std::unique_ptr<media>>& multimedia)
 {
+	std::sort(multimedia.begin(), multimedia.end(),
+		[](const std::unique_ptr<media>& a,
+			const std::unique_ptr<media>& b)
+		{
+			return a->get_title() < b->get_title();
+		});
 
+	PrintAll(multimedia);
 }
 
-void PrintYear()
+void PrintYear(const std::vector<std::unique_ptr<media>>& multimedia)
 {
+	int year;
+	bool found = false;
 
+	std::cout << "Enter a year: ";
+	
+	std::string year_string;
+	std::getline(std::cin, year_string);
+
+	try
+	{
+		year = std::stoi(year_string);
+	}
+	catch (const std::exception& e)
+	{
+		std::cout << "[Error]: Input must be a number!\n";
+		return;
+	}
+
+	for (const auto& item : multimedia)
+	{
+		if (item->get_year() >= year)
+		{
+			item->print();
+			found = true;
+		}
+	}
+
+	if (!found)
+	{
+		std::cout << "No matching multimedia found.";
+	}
+
+	std::cout << std::endl;
 }
 
 int main()
@@ -296,10 +335,10 @@ int main()
 			SortYear(multimedia);
 			break;
 		case (int)input::SortTitle: //Command 8
-			SortTitle();
+			SortTitle(multimedia);
 			break;
 		case (int)input::PrintYear: //Command 9
-			PrintYear();
+			PrintYear(multimedia);
 			break;
 		case (int)input::Quit: //Command 10
 			std::cout << "Goodbye!" << std::endl;
