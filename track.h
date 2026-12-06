@@ -18,6 +18,10 @@ public:
 		return "Track";
 	}
 
+	std::string get_album() const {
+		return album;
+	}
+
 	double get_normal_rating() const override
 	{
 		//changed from return rating... converts the track rating from a 5-point

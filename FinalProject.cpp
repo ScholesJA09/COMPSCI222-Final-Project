@@ -277,6 +277,185 @@ void PrintYear(const std::vector<std::unique_ptr<media>>& multimedia)
 	std::cout << std::endl;
 }
 
+void write_media_to_file(std::vector<std::unique_ptr<media>>& multimedia, const std::string& path) {
+	std::ofstream stream;
+	stream.open(path);
+
+	if (stream.is_open())
+	{
+		stream << "Item Type,Title,Creator,Album,Year,Duration (minutes),Rating,Show Title,Season Number,Episode Number" << std::endl;
+		for (const auto& item : multimedia)
+		{
+			if (track* t = dynamic_cast<track*>(item.get())) {
+				stream << "Track," << t->get_title() << "," << t->get_creator() << ","
+					<< t->get_album() << "," << t->get_year() << "," 
+					<< t->get_duration() << "," << t->get_rating() << ","
+					<< "," << "," << std::endl;
+			}
+			else if (audiobook* a = dynamic_cast<audiobook*>(item.get())) {
+				if (a->get_normal_rating() == 0) {
+					stream << "Audio Book," << a->get_title() << "," << a->get_creator() << ","
+						<< "," << a->get_year() << "," << a->get_duration() << ","
+						<< "Thumbs Down" << "," << "," << "," << std::endl;;
+				}
+				else {
+					stream << "Audio Book," << a->get_title() << "," << a->get_creator() << ","
+						<< "," << a->get_year() << "," << a->get_duration() << ","
+						<< "Thumbs Up" << "," << "," << "," << std::endl;;
+				}
+				
+			}
+			else if (tvepisode* e = dynamic_cast<tvepisode*>(item.get())) {
+				stream << "TV Episode," << e->get_title() << ","
+					<< e->get_creator() << "," << "," << e->get_year() << ","
+					<< e->get_duration() << "," << (int)e->get_rating() << ","
+					<< e->get_show_title() << "," << e->get_season_number() << ","
+					<< e->get_episode_number() << std::endl;
+			}
+		}
+
+		stream.close();
+	}
+}
+
+void AddEntry(std::vector<std::unique_ptr<media>>& multimedia, const std::string& path) {
+	std::string type;
+	std::cout << "What type of media? (Track, Audio Book, TV Episode):\t";
+	std::getline(std::cin, type);
+	if (type != "Track" && type != "Audio Book" && type != "TV Episode") {
+		std::cout << "Invalid input! Make sure your input is Track, Audio Book, or TV Episode (case sensitive)\n" << std::endl;
+		return;
+	}
+
+	std::string title;
+	std::cout << "What is the title of this media (Song title, Episode title, etc.)?\t";
+	std::getline(std::cin, title);
+
+	std::string creator;
+	std::cout << "What is the creator of this media?\t";
+	std::getline(std::cin, creator);
+
+	std::string temp_str;
+	int year;
+	std::cout << "What year did this media release?\t";
+	std::getline(std::cin, temp_str);
+	try
+	{
+		year = std::stoi(temp_str);
+	}
+	catch (const std::exception& e)
+	{
+		std::cout << "[Error] Release year must be a number!\n" << std::endl;
+		return;
+	}
+
+	double duration;
+	std::cout << "How long is this media? (Minutes):\t";
+	std::getline(std::cin, temp_str);
+	try
+	{
+		duration = std::stod(temp_str);
+	}
+	catch (const std::exception& e)
+	{
+		std::cout << "[Error] Duration must be a number!\n" << std::endl;
+		return;
+	}
+
+	if (type == "Track") {
+		std::string album;
+		std::cout << "What is the album that this track is in?\t";
+		std::getline(std::cin, album);
+
+		double rating;
+		std::cout << "What is the rating of this track? (0-5):\t";
+		std::getline(std::cin, temp_str);
+		try
+		{
+			rating = std::stod(temp_str);
+		}
+		catch (const std::exception& e)
+		{
+			std::cout << "[Error] Rating must be a number!\n" << std::endl;
+			return;
+		}
+		if (rating < 0 || rating > 5) {
+			std::cout << "Rating has to be between 0 and 5! (inclusive)\n" << std::endl;
+			return;
+		}
+
+		multimedia.push_back(std::make_unique<track>(title, creator, album, year, duration, rating));
+		std::cout << "\nSuccessfully created a new track:";
+		
+	}
+	else if (type == "Audio Book") {
+		std::string rating;
+		std::cout << "Is this audio book a thumbs up or down? (Up or Down):\t";
+		std::getline(std::cin, rating);
+		if (rating != "Up" && rating != "Down") {
+			std::cout << "Invalid input! Make sure your input is either Up or Down (case sensitive)\n" << std::endl;
+			return;
+		}
+
+		multimedia.push_back(std::make_unique<audiobook>(title, creator, year, duration, parse_thumb_rating("Thumbs " + rating)));
+		std::cout << "\nSuccessfully created a new audio book:";
+	}
+	else {
+		std::string show_title;
+		std::cout << "What is the title of this show?\t";
+		std::getline(std::cin, show_title);
+
+		int season;
+		std::cout << "What season is this episode?\t";
+		std::getline(std::cin, temp_str);
+		try
+		{
+			season = std::stoi(temp_str);
+		}
+		catch (const std::exception& e)
+		{
+			std::cout << "[Error] Season must be a number!\n" << std::endl;
+			return;
+		}
+
+		int episode;
+		std::cout << "What is the episode number?\t";
+		std::getline(std::cin, temp_str);
+		try
+		{
+			episode = std::stoi(temp_str);
+		}
+		catch (const std::exception& e)
+		{
+			std::cout << "[Error] Episode must be a number!\n" << std::endl;
+			return;
+		}
+
+		int rating;
+		std::cout << "What is the rating of this episode? (1-10)\t";
+		std::getline(std::cin, temp_str);
+		try
+		{
+			rating = std::stoi(temp_str);
+		}
+		catch (const std::exception& e)
+		{
+			std::cout << "[Error] Rating must be a number!\n" << std::endl;
+			return;
+		}
+		if (rating < 1 || rating > 10) {
+			std::cout << "Rating has to be between 1 and 10! (inclusive)\n" << std::endl;
+			return;
+		}
+
+		multimedia.push_back(std::make_unique<tvepisode>(title, creator, year, duration, rating, show_title, season, episode));
+		std::cout << "\nSuccessfully created a new TV episode:";
+	}
+	multimedia[multimedia.size()-1]->print();
+	std::cout << std::endl;
+	write_media_to_file(multimedia, path);
+}
+
 int main()
 {
 	std::string path = "Multimedia_Library.csv";
@@ -286,7 +465,7 @@ int main()
 
 	std::cout << "Welcome to our multimedia collection!\n" << std::endl;
 
-	while (input != 10) //Loop until user inputs to quit
+	while (input != 12) //Loop until user inputs to quit
 	{
 		//Listing out commands
 		std::cout << "Enter the corresponding number to execute the following command:" << std::endl;
@@ -299,7 +478,9 @@ int main()
 		std::cout << "(7) Sort all multimedia by year" << std::endl;
 		std::cout << "(8) Sort all multimedia by title" << std::endl;
 		std::cout << "(9) Print out all multimedia released on or after given year" << std::endl;
-		std::cout << "(10) Quit" << std::endl;
+		std::cout << "(10) Add a piece of multimedia" << std::endl;
+		std::cout << "(11) Remove a piece of multimedia" << std::endl;
+		std::cout << "(12) Quit" << std::endl;
 		std::cout << std::endl;
 
 		std::string input_string;
@@ -342,11 +523,17 @@ int main()
 		case (int)input::PrintYear: //Command 9
 			PrintYear(multimedia);
 			break;
-		case (int)input::Quit: //Command 10
+		case (int)input::AddEntry: //Command 10
+			AddEntry(multimedia, path);
+			break;
+		case (int)input::RemoveEntry: //Command 11
+			std::cout << "Goodbye!" << std::endl;
+			break;
+		case (int)input::Quit: //Command 12
 			std::cout << "Goodbye!" << std::endl;
 			break;
 		default:
-			std::cout << "Must be 1-10!\n" << std::endl;
+			std::cout << "Must be 1-12!\n" << std::endl;
 			break;
 		}
 	}

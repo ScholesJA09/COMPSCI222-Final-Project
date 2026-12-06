@@ -27,9 +27,22 @@ public:
 		return rating;
 	}
 
+	std::string get_show_title() const {
+		return show_title;
+	}
+
+	int get_episode_number() const {
+		return episode_number;
+	}
+
+	int get_season_number() const {
+		return season_number;
+	}
+
 	void print() const override
 	{
-		std::cout << "\nTitle: " << title <<
+		std::cout << "\nShow Title: " << show_title <<
+			"\nEpisode Title: " << title <<
 			"\nCreator: " << creator <<
 			"\nYear: " << year <<
 			"\nSeason Number: " << season_number <<

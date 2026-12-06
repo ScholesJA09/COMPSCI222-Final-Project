@@ -40,6 +40,10 @@ public:
 		return rating;
 	}
 
+	double get_duration() const {
+		return duration_minutes;
+	}
+
 	void set_rating(const RatingT& new_rating)
 	{
 		rating = new_rating;

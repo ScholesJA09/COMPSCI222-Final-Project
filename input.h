@@ -11,5 +11,7 @@ enum class input
 	SortYear,
 	SortTitle,
 	PrintYear,
+	AddEntry,
+	RemoveEntry,
 	Quit
 };
