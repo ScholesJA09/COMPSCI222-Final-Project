@@ -456,6 +456,35 @@ void AddEntry(std::vector<std::unique_ptr<media>>& multimedia, const std::string
 	write_media_to_file(multimedia, path);
 }
 
+void RemoveEntry(std::vector<std::unique_ptr<media>>& multimedia, const std::string& path) {
+	std::cout << std::endl;
+	for (int i = 0; i < multimedia.size(); i++) {
+		std::cout << "[" << i+1 << "] " << multimedia[i]->get_title()
+			<< " (" << multimedia[i]->get_type() << ")" << std::endl;
+	}
+	std::cout << "What number would you like to remove? (enter 'cancel' to exit)\t" << std::endl;
+	std::string input = "e";
+	int number = -1;
+	while (number < 0 && number > multimedia.size()+1) {
+		std::cout << "Input:\t";
+		std::getline(std::cin, input);
+		if (input == "cancel") {
+			return;
+		}
+		try
+		{
+			number = std::stoi(input);
+		}
+		catch (const std::exception& e)
+		{
+			std::cout << "[Error] Please input a number from 1 to " << multimedia.size() << "or 'cancel' (case sensitive)\n" << std::endl;
+		}
+	}
+	std::cout << "Successfully removed " << multimedia[number - 1]->get_title() << "\n" << std::endl;
+	multimedia.erase(multimedia.begin()+number-1);
+	write_media_to_file(multimedia, path);
+}
+
 int main()
 {
 	std::string path = "Multimedia_Library.csv";
@@ -491,6 +520,7 @@ int main()
 		}
 		catch (std::exception e) //String to int failed
 		{
+			input = -1;
 			std::cout << "[Error]: Input must be a number!\n" << std::endl;
 		}
 
@@ -527,7 +557,7 @@ int main()
 			AddEntry(multimedia, path);
 			break;
 		case (int)input::RemoveEntry: //Command 11
-			std::cout << "Goodbye!" << std::endl;
+			RemoveEntry(multimedia, path);
 			break;
 		case (int)input::Quit: //Command 12
 			std::cout << "Goodbye!" << std::endl;
