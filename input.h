@@ -13,5 +13,6 @@ enum class input
 	PrintYear,
 	AddEntry,
 	RemoveEntry,
+	ShuffledList,
 	Quit
 };

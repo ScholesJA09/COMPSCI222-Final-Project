@@ -10,6 +10,8 @@
 #include "track.h"
 #include "audiobook.h"
 #include "tvepisode.h"
+#include <cstdlib>
+#include <ctime>
 
 ThumbRating parse_thumb_rating(const std::string& value)
 {
@@ -485,6 +487,27 @@ void RemoveEntry(std::vector<std::unique_ptr<media>>& multimedia, const std::str
 	write_media_to_file(multimedia, path);
 }
 
+void ShuffledList(std::vector<std::unique_ptr<media>>& multimedia) {
+	std::vector<media*> tracks;
+	for (const auto& item : multimedia)
+	{
+		if (item->get_type() == "Track") {
+			tracks.push_back(item.get());
+		}
+	}
+	srand(time(0));
+	 for (int i = 0; i < tracks.size(); i++) {
+		int num = (rand() % tracks.size());
+		std::swap(tracks[i], tracks[num]);
+	}
+
+	for (const auto& item : tracks)
+	{
+		item->print();
+	}
+	std::cout << std::endl;
+}
+
 int main()
 {
 	std::string path = "Multimedia_Library.csv";
@@ -494,7 +517,7 @@ int main()
 
 	std::cout << "Welcome to our multimedia collection!\n" << std::endl;
 
-	while (input != 12) //Loop until user inputs to quit
+	while (input != 13) //Loop until user inputs to quit
 	{
 		//Listing out commands
 		std::cout << "Enter the corresponding number to execute the following command:" << std::endl;
@@ -509,7 +532,8 @@ int main()
 		std::cout << "(9) Print out all multimedia released on or after given year" << std::endl;
 		std::cout << "(10) Add a piece of multimedia" << std::endl;
 		std::cout << "(11) Remove a piece of multimedia" << std::endl;
-		std::cout << "(12) Quit" << std::endl;
+		std::cout << "(12) Print out a shuffled list of music tracks" << std::endl;
+		std::cout << "(13) Quit" << std::endl;
 		std::cout << std::endl;
 
 		std::string input_string;
@@ -553,17 +577,20 @@ int main()
 		case (int)input::PrintYear: //Command 9
 			PrintYear(multimedia);
 			break;
-		case (int)input::AddEntry: //Command 10
+		case (int)input::AddEntry: //Command 10 (Stretch Goal 1)
 			AddEntry(multimedia, path);
 			break;
-		case (int)input::RemoveEntry: //Command 11
+		case (int)input::RemoveEntry: //Command 11 (Stretch Goal 2)
 			RemoveEntry(multimedia, path);
 			break;
-		case (int)input::Quit: //Command 12
+		case (int)input::ShuffledList: //Command 12 (Stretch Goal 6)
+			ShuffledList(multimedia);
+			break;
+		case (int)input::Quit: //Command 13
 			std::cout << "Goodbye!" << std::endl;
 			break;
 		default:
-			std::cout << "Must be 1-12!\n" << std::endl;
+			std::cout << "Must be 1-13!\n" << std::endl;
 			break;
 		}
 	}
